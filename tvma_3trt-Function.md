@@ -1,0 +1,254 @@
+---
+# Time Varying Mediation Function: Continuous Outcome and Three Treatment Arms (Exposure Groups)
+### Authors:
+- Yajnaseni Chakraborti yajnaseni.chakraborti@temple.edu
+- Harry Zobel harryzobeljr@gmail.com 
+- Xizhen Cai cai.xizhen@gmail.com
+- Donna L. Coffman donna.coffman@temple.edu
+---
+
+## Introduction
+
+The purpose of this vignette is to provide users with a step-by-step guide for performing and interpreting the results of a time varying mediation analysis with 3 treatment (exposure) groups and continuous outcome. Please note, that this package has been built considering the structure of a panel data, where each subject/participant has repeated responses (collected over time) for the variables of interest (outcome and mediator). However, we are not addressing the dynamic treatment regimens problem in this package. Therefore, we have assumed the scenario where the treatment (exposure) is constant and does not change over time. For more information on the mathematical model, refer to **_Cai et al., 2020_ (the paper can be requested from [Donna L. Coffman](donna.coffman@temple.edu))**.
+
+### Data
+
+We will rely on a dataset, simulated based on the **_Wisconsin Smokers' Health Study 2_ dataset (Baker et al., 2016)**, which includes 1086 individuals across 3 treatment conditions. One-third of participants received only a `nicotine patch`; another one-third received `varenicline` and the final third of participants received a `combination nicotine replacement therapy (NRT)` which is nicotine patch + nicotine mini-lozenge. For our illustration, the outcome of interest is `cessation fatigue` that recorded how tired a participant felt of trying to quit smoking (7-point Likert scale). In addition, mediator variables were collected by asking participants if they felt a `negative mood in the last fifteen minutes`, and whether they `wanted to smoke in the last 15 minutes`, also recorded in the 7-point Likert scale. Both the outcome and mediator variables were assessed 2x per day over the course of twenty-eight days. The assessments were recorded daily (2x per day) for the first two weeks (rendering 30 time points of response since assessments start on day 0 post target quit day), and every other day (2x per day) for weeks 3 and 4 (rendering 14 time points of response).
+
+A traditional approach to analyzing this type of data would be to utilize a mediation analysis. First, a single direct effect would be calculated by regressing the outcome on the treatment condition. Next, a single indirect effect would be computed by multiplying the effect of treatment condition on the mediator by the effect of the mediator on the outcome. However, this method potentially misses important information about the dynamic effect that a mediator may have over time. Specifically, we hypothesize that mood changes and thus, its mediating effect on one’s feelings of quitting smoking is likely to vary over time. We, therefore, propose a time varying mediation analysis which estimates the mediation effect as a function that varies over time.
+
+## Getting started
+
+To use the time varying mediation analysis package in R, you must first install the package and load it. Before that, make sure you have `R version 4.0.2`. There are two ways to install the package from the CRAN (Comprehensive R Archive Network) repository by using `install.packages` or `devtools` function. 
+
+```{r, eval = FALSE}
+install.packages("tvmediation", dependencies = TRUE)
+library(tvmediation)
+```
+
+The equivalent code using `devtools` is:
+```{r, eval = FALSE}
+devtools::install_cran("tvmediation", dependencies = TRUE) # MAKE SURE YOU HAVE devtools INSTALLED AND LOADED #
+library(tvmediation)
+```
+
+If you do not have `devtools` installed and loaded, you can do so using the following set of codes:
+```{r, eval = FALSE}
+install.packages("devtools", dependencies = TRUE)
+library(devtools)
+```
+
+Alternatively, if you want to install the package directly from the github repository to access new or revised functions in development, the following code is required:
+```{r, eval = FALSE}
+devtools::install_github("dcoffman/tvmediation", dependencies = TRUE) # MAKE SURE YOU HAVE devtools INSTALLED AND LOADED #
+library(tvmediation)
+```
+
+## Formatting your data before calling the `tvma_3trt` function
+
+Once installed, you can type `?tvmediation` in the console to view the package documentation, as well as links to the important functions and data included in the package. The time-varying mediation analysis for the continuous outcome and 3 exposure groups, relies on 2 user functions `tvma_3trt` and `LongToWide` as well as a number of internal functions of the `tvmediation` package. 
+
+The `tvma_3trt` function requires 5 necessary and 6 optional input variables.
+
+1. `NRT1` A binary vector with treatment1 schedule
+2. `NRT2` A binary vector with treatment2 schedule
+3. `t.seq` The time sequence of the measures
+4. `mediator` The matrix of mediator values in wide format
+5. `outcome` The matrix of outcome values in wide format
+
+The optional inputs are:
+
+6. `t.est` The time sequence of estimation
+7. `plot` TRUE or FALSE for plotting mediation effect. The default value is "FALSE".
+8. `CI` "none" or "boot" method of deriving confidence intervals. The default value is "boot".
+9. `replicates` Number of replicates for bootstrapping confidence intervals. The default value is 500.
+10. `grpname` Name of the treatment arms (exposure groups) to be displayed in the results. The default value is "NRT".
+11. `verbose` TRUE or FALSE for printing results to screen. The default value is "FALSE".
+
+The dataset we will use for our illustration is named `smoker` and is also included in the package.
+
+To load the simulated dataset `smoker.rda`, type:
+```{r}
+data(smoker)
+```
+
+The `smoker` data frame is organized in a Long format with `SubjectID` repeating over multiple rows for each participant. The `tvma_3trt` function requires that our data be in a Wide format in order to accurately estimate the time varying mediator coefficients. The `tvmediation` package includes a useful function `LongToWide` to help users properly format their data for analysis.
+
+`LongToWide` has 3 main input arguments and a fourth optional argument.
+
+1. `subject.id` requires a column of subject identifiers. 
+2. `time.sequences` requires a column of time points.
+3. `outcome` requires a column of measures that are to be transposed.
+4. `verbose` is an option that can be turned on to print the output of `LongToWide` to the console
+
+The output of `LongToWide` is a matrix of data in wide format where columns represent the subjects and rows represent the time sequence. Thus each cell contains the j-th subject's response at the i-th time point.
+
+As the `tvma_3trt` function will require two matrices, one for mediators, and one for outcomes, we will use the `LongToWide` function twice as seen below:
+
+```{r}
+mediator <- LongToWide(smoker$SubjectID, smoker$timeseq, smoker$NegMoodLst15min)
+outcome <- LongToWide(smoker$SubjectID, smoker$timeseq, smoker$cessFatig)
+```
+Now your dataset might not always be in a long format which requires to be converted in a wide format using the `LongToWide` function. Your data might already be in wide format, in which case there is no need to use the `LongToWide` function and you can simply subset your dataset/dataframe. However, please note that `mediator` and `outcome` must be of class `matrix`; hence make sure you convert the classtype of the subsetted datasets to `matrix` before proceeding. This can be done using the R function `as.matrix`.
+
+The function still requires 3 more variables that we have not yet created:
+
+1. `NRT1` A binary numeric vector with treatment1 schedule
+2. `NRT2` A binary numeric vector with treatment2 schedule
+3. `t.seq` A numeric vector of the time sequence of the measures
+
+When there are three treatment groups, create two dummy variables `NRT1` and `NRT2` corresponding to the treatment (exposure) groups other than the placebo or the standard of care in this case. In our data, `NRT1 = 1` indicates that the participant has been given `varenicline` and `NRT1 = 0` for `no varenicline`. Similarly, `NRT2 = 1` means the participant has received the `combination NRT` and `NRT2 = 0` means participant did not receive the `combination treatment (comboNRT)`. Naturally, `NRT1 = 1` and `NRT2 = 1` are mutually exclusive that is a participant cannot have `NRT1 = 1` and `NRT2 = 1` simultaneously. If `NRT1 = 1` then for that participant `NRT2` must be equal to `0`. However, `NRT1 = 0` and `NRT2 = 0` are not mutually exclusive. When `NRT1 = 0` and `NRT2 = 0` then it is obvious that the participant has received the placebo or the standard of care, in this case `nicotine patch` only. Thus if there are three treatment groups, two dummy variables clearly indicating `NRT1` or `treatment1`, `NRT2` or `treatment2`, and `placebo` need to be created. An example is given as follows. In the `smoker.rda` dataset, three columns indicating the assignment of the three treatments are present.
+
+To create two dummy variables to indicate whether a participant was given `varenicline` or `combination NRT`, we looked at only one instance of each subject's response for the treatment group (e.g. `varenicline`) was converted to a numeric value, and 1 was subtracted to yield a vector of zeros and ones.
+
+```{r}
+# Step 1: Since each subject has multiple rows of data, extract the unique response of each subject to receiving `varenicline`. The data is still in dataframe format.
+trtv <- unique(smoker[ , c("SubjectID","varenicline")])
+
+# Step 2: `2` to those subjects who received `varenicline` and `1` to the rest. The data is now in vector format.
+trtv2 <- as.numeric(trtv[ , 2])
+
+# Step 3: subtract 1 from these numeric responses and procure a vector of zeros and ones
+NRT1 <- trtv2 -1
+```
+
+```{r}
+# Step 1: Since each subject has multiple rows of data, extract the unique response of each subject to receiving `combination NRT`. The data is still in dataframe format.
+trtc <- unique(smoker[ , c("SubjectID","comboNRT")])
+
+# Step 2: `2` to those subjects who received `combination NRT` and `1` to the rest. The data is now in vector format.
+trtc2 <- as.numeric(trtc[ , 2])
+
+# Step 3: subtract 1 from these numeric responses and procure a vector of zeros and ones
+NRT2 <- trtc2 -1
+```
+
+This steps can be alternatively collated into a single step and written as follows:
+```{r}
+NRT1 <- as.numeric(unique(smoker[ ,c("SubjectID","varenicline")])[,2])-1
+NRT2 <- as.numeric(unique(smoker[ ,c("SubjectID","comboNRT")])[,2])-1
+```
+
+Unlike the `tvmb` function for binary outcome or the `tvma` function for the continuous outcome and 2 treatment groups, the user does not need to compare the mediation effects in parts, i.e. `varenicline` vs `placebo (nicotine patch)`, or `combination NRT` vs `placebo`, or `varenicline` vs `combination NRT`; a final variable was derived based on these two variables. The mathematical model is built to support time varying mediation for three exposure groups.
+
+To generate `t.seq` we found only one instance of each time point and then sorted from smallest to largest. There are 44 unique time points in our dataset where `0` after decimal indicates measurement recorded in the morning and `5` after decimal indicates measurement recorded in the evening.
+```{r}
+t.seq <- sort(unique(smoker$timeseq))
+```
+
+We are now ready to perform our time varying mediation analysis.
+
+## Calling the `tvma_3trt` function
+
+As discussed earlier, the `tvma_3trt` function requires 5 necessary and 5 optional input variables.
+
+1. `NRT1` A binary vector with treatment1 schedule
+2. `NRT2` A binary vector with treatment2 schedule
+3. `t.seq` The time sequence of the measures
+4. `mediator` The matrix of mediator values in wide format
+5. `outcome` The matrix of outcome values in wide format
+
+The optional inputs are:
+
+6. `t.est` The time sequence of estimation
+7. `plot` TRUE or FALSE for plotting mediation effect. The default value is "FALSE".
+8. `CI` "none" or "boot" method of deriving confidence intervals. The default value is "boot".
+9. `replicates` Number of replicates for bootstrapping confidence intervals. The default value is 500.
+10. `grpname` Name of the treatment arms (exposure groups) to be displayed in the results. The default value is "NRT".
+11. `verbose` TRUE or FALSE for printing results to screen. The default value is "FALSE".
+
+The argument `grpname` is important if the user wants the results from the bootstrapped CIs for the mediation effects to be displayed with a particular name in the `Estimates` dataframe and plots. For example, the user defines `grpname = "exposure"`, instead of the default value `NRT`. The effect of this choice will be reflected in the column names; `CI.upper.NRT1` will be `CI.upper.exposure1` and so forth. The plot titles will also change accordingly. For our illustration we continue with the default value since the example is drawn from a Nicotine Replacement Therapy study and hence `NRT` is appropriate for our results.
+
+We will call our function with additional optional argument `plot=TRUE`. The rest of the optional arguments are left to their respective default values.
+
+```{r, fig.width = 10, fig.height = 5, results='hide', fig.keep='all'} 
+results_tvma_3trt <- tvma_3trt(NRT1, NRT2, t.seq, mediator, outcome, plot = TRUE)
+```
+
+## Results
+
+The `tvma_3trt` function returns a list of results that include:
+
+1.  `timeseq` the time points of estimation
+2.  `hat.alpha1` the estimated effect of treatment arm 1 (exposure group 1) on the mediator
+3.  `CI.lower.alpha1` the lower limit of confidence intervals for hat.alpha1
+4.  `CI.upper.alpha1` the upper limit of confidence intervals for hat.alpha1
+5.  `hat.alpha2` the estimated effect of treatment arm 2 (exposure group 2) on the mediator
+6.  `CI.lower.alpha2` the lower limit of confidence intervals for hat.alpha2
+7.  `CI.upper.alpha2` the upper limit of confidence intervals for hat.alpha2
+8.  `hat.gamma1` the estimated effect of treatment arm 1 (exposure group 1) on the outcome
+9.  `CI.lower.gamma1` the lower limit of confidence intervals for hat.gamma1
+10. `CI.upper.gamma1` the upper limit of confidence intervals for hat.gamma1
+11. `hat.gamma2` the estimated effect of treatment arm 2 (exposure group 2) on the outcome
+12. `CI.lower.gamma2` the lower limit of confidence intervals for hat.gamma2
+13. `CI.upper.gamma2` the upper limit of confidence intervals for hat.gamma2
+14. `hat.tao1` the estimated effect of treatment arm 1 (exposure group 1) on the outcome, excluding adjustment for mediator
+15. `CI.lower.tao1` the lower limit of confidence intervals for hat.tao1
+16. `CI.upper.tao1` the upper limit of confidence intervals for hat.tao1
+17. `hat.tao2` the estimated effect of treatment arm 2 (exposure group 2) on the outcome, excluding adjustment for mediator
+18. `CI.lower.tao2` the lower limit of confidence intervals for hat.tao2
+19. `CI.upper.tao2` the upper limit of confidence intervals for hat.tao2
+20. `hat.beta` the estimated effect of the mediator on the outcome
+21. `CI.lower.beta` the lower limit of confidence intervals for hat.beta
+22. `CI.upper.beta` the upper limit of confidence intervals for hat.beta
+23. `hat.mediation1` the time varying mediation effect of treatment arm 1 (exposure group 1)
+24. `hat.mediation2` the time varying mediation effect of treatment arm 2 (exposure group 2)
+
+Optional returns based on arguments `CI = "boot"` include:
+
+25. `CI.lower.NRT1` the lower limit of confidence intervals for the time varying mediation effect of treatment arm 1 (exposure group 1)
+26. `CI.upper.NRT1` the upper limit of confidence intervals for the time varying mediation effect of treatment arm 1 (exposure group 1)
+27. `CI.lower.NRT2` the lower confidence intervals for the time varying mediation effect of treatment arm 2 (exposure group 2)
+28. `CI.upper.NRT2` the upper confidence intervals for the time varying mediation effect of treatment arm 2 (exposure group 2)
+29. `SE_MedEff1` estimated standard error of the time varying mediation effect for treatment arm 1 (exposure group 2)
+30. `SE_MedEff2` estimated standard error of the time varying mediation effect for treatment arm 2 (exposure group 2)
+
+The above estimates are compiled in a single dataframe which can be accessed using `results_tvma_3trt$Estimates`. 
+
+At each time point of interest `timeseq = t.est` which in this case is equal to `t.seq`, the effects of treatment (exposure) on the mediator, exposure on the outcome (adjusted and not adjusted for the mediator) and mediator on the outcome are estimated along with the respective 95% CIs. The CIs are computed via a non-parametric bootstrap method (Efron and Tibshirani, 1986), drawing samples of size 1086 from the original sample with replacement, estimating the sample mean, and then applying the percentile method to compute the 95% CIs. Note that the confidence intervals for the `alpha`, `gamma`, `beta` and `tao` coefficients `(hat.alpha.1, hat.alpha.2, hat.gamma1, hat.gamma2, hat.tao1, hat.tao2, hat.beta)` are computed regardless of the value of `CI` argument in the function. `hat.mediation1` and `hat.mediation2` are the estimated mediation effects of `NRT1 (varenicline)` and `NRT2 (comboNRT)` compared to the `placebo (nicotine patch only)` that varies over `t.est`. For `CI = "boot"` (which is the default option unless the user chooses otherwise) the standard errors of the estimated mediation effects and 95% CIs are estimated via similar bootstrapping technique described earlier for the coefficients. 
+
+If `plot = TRUE` argument is passed, the results will also include the following figures:
+
+31. `plot1_a1` plot for `hat.alpha1` with 95% CIs across `timeseq`
+32. `plot2_a2` plot for `hat.alpha2` with 95% CIs across `timeseq`
+33. `plot3_g1` plot for `hat.gamma1` with 95% CIs across `timeseq`
+34. `plot4_g2` plot for `hat.gamma2` with 95% CIs across `timeseq`
+35. `plot5_t1` plot for `hat.tao1` with 95% CIs across `timeseq`
+36. `plot6_t2` plot for `hat.tao2` with 95% CIs across `timeseq`
+37. `plot7_b` plot for `hat.beta` with 95% CIs across `timeseq`
+38. `MedEff_NRT1` plot for `hat.mediation1` across `timeseq`
+39. `MedEff_NRT2` plot for `hat.mediation2` across `timeseq`
+40. `MedEff_CI_NRT1` plot for `hat.mediation1` with 95% CIs across `timeseq`
+41. `MedEff_CI_NRT2` plot for `hat.mediation2` with 95% CIs across `timeseq`
+
+We recommend using the plots to interpret your findings as it may be difficult to derive meaning from the numerical values alone. To display the plots, use `results_tvma_3trt$` followed by the name of the plot to access the required plot accordingly. For example: `results_tvma_3trt$plot1_a1` will display the plot for `hat.alpha1` with 95% CIs across time sequence.
+
+As discussed earlier, `tvma_3trt` accepts additional input arguments that allow the user to perform different analyses. 
+
+1. `t.est` can be specified to select only certain time points at which to make the estimations.
+2. `replicates` can be set to any number to specify the number of bootstrap replicates to compute. The default value is 1000
+3. `grpname` can be set to specify the user's choice of treatment (exposure) group names. The default value is "NRT".
+
+For example, specifying `t.est`, `replicates` and `grpname` in the follow code will produce estimates at time points 0.2, 0.4, 0.6, and 0.8 using 500 bootstrap replicates and exposure group name as `exposure` instead of `NRT`.
+
+```{r, fig.width = 6, fig.height = 4, results = 'hide', fig.keep = 'all'}
+results_tvma_3trt_new <- tvma_3trt(NRT1, NRT2, t.seq, mediator, outcome, t.est = c(0.2, 0.4, 0.6, 0.8), replicates = 500, grpname = "exposure")
+```
+
+The `tvma_3trt` function computes bootstrap confidence intervals by default. Therefore, if the user decides to not bootstrap CIs for the mediation effect by specifying `CI = "none"`, however by mistake also specifies `replicates = 500`, the function will not display an error, but simply execute without computing the CIs for mediation effect. Note that the CIs for the individual effects of exposure on mediator and mediator on the outcome is computed even if the user passes the argument `CI = "none"`.
+
+## Summary
+
+The `tvmediation` package provides a robust set of functions for estimating mediation effects that vary over time. The development of this tool has widespread application for use in human behavior research, clinical trials, addiction research, and others. By adopting the Time Varying Mediation Analysis for your data, we hope to characterize the realistic nature of an effect over time as opposed to the traditional approach of estimating an effect based on its single occurrence.
+
+## References
+
+1. Cai, X., Piper, M. E., Li, R., & Coffman, D. L. (under review). Estimation and inference for the mediation effect in a time-varying mediation model. Journal of the Royal Statistics Society, Series C (Applied Statistics).
+
+2. Baker, T. B., Piper, M. E., Stein, J. H., Smith, S. S., Bolt, D. M., Fraser, D. L., & Fiore, M. C. (2016). Effects of nicotine patch vs varenicline vs combination nicotine replacement therapy on smoking cessation at 26 weeks: A randomized clinical trial. JAMA, 315(4), 371-379. doi:10.1001/jama.2015.19284.
+
+3. Efron, B. & Tibshirani, R. Bootstrap Methods for Standard Errors, Confidence Intervals, and Other Measures of Statistical Accuracy. Statist. Sci. 1 (1986), no. 1, 54--75. doi:10.1214/ss/1177013815.
+
+
+</div>
+---
