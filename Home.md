@@ -1,4 +1,4 @@
-# Welcome to the tvmediation!
+# Welcome to tvmediation!
 
 A set of robust functions to measure and visualize the effect of the mediator over time. The three functions are:
 
