@@ -1,11 +1,9 @@
----
 # Time Varying Mediation Analysis: Continuous Outcome and Two Treatment Arms (Exposure Groups)
 ### Authors:
 - Yajnaseni Chakraborti yajnaseni.chakraborti@temple.edu
 - Harry Zobel harryzobeljr@gmail.com 
 - Xizhen Cai cai.xizhen@gmail.com
 - Donna L. Coffman donna.coffman@temple.edu
----
 
 ## Introduction
 
