@@ -7,7 +7,7 @@
 
 ## Introduction
 
-The purpose of this vignette is to provide users with a step-by-step guide for performing and interpreting the results of a time varying mediation analysis with 3 treatment (exposure) groups and continuous outcome. Please note, that this package has been built considering the structure of a panel data, where each subject/participant has repeated responses (collected over time) for the variables of interest (outcome and mediator). However, we are not addressing the dynamic treatment regimens problem in this package. Therefore, we have assumed the scenario where the treatment (exposure) is constant and does not change over time. For more information on the mathematical model, refer to **_Cai et al., 2020_ (the paper can be requested from [Donna L. Coffman](donna.coffman@temple.edu))**.
+The purpose of this vignette is to provide users with a step-by-step guide for performing and interpreting the results of a time varying mediation analysis with 3 treatment (exposure) groups and continuous outcome. Please note, that this package has been built considering the structure of a panel data, where each subject/participant has repeated responses (collected over time) for the variables of interest (outcome and mediator). However, we are not addressing the dynamic treatment regimens problem in this package. Therefore, we have assumed the scenario where the treatment (exposure) is constant and does not change over time. For more information on the mathematical model, refer to **_Cai et al., 2020_ (the paper can be found at [arXiv:2008.11797](https://arxiv.org/abs/2008.11797))**.
 
 ### Data
 
@@ -17,7 +17,7 @@ A traditional approach to analyzing this type of data would be to utilize a medi
 
 ## Getting started
 
-To use the time varying mediation analysis package in R, you must first install the package and load it. Before that, make sure you have `R version 4.0.2`. There are two ways to install the package from the CRAN (Comprehensive R Archive Network) repository by using `install.packages` or `devtools` function. 
+To use the time varying mediation analysis package in R, you must first install the package and load it. Before that, make sure you have `R version 4.0.3`. There are two ways to install the package from the CRAN (Comprehensive R Archive Network) repository by using `install.packages` or `devtools` function. 
 
 ```{r, eval = FALSE}
 install.packages("tvmediation", dependencies = TRUE)
@@ -180,12 +180,12 @@ The `tvma_3trt` function returns a list of results that include:
 11. `hat.gamma2` the estimated effect of treatment arm 2 (exposure group 2) on the outcome
 12. `CI.lower.gamma2` the lower limit of confidence intervals for hat.gamma2
 13. `CI.upper.gamma2` the upper limit of confidence intervals for hat.gamma2
-14. `hat.tao1` the estimated effect of treatment arm 1 (exposure group 1) on the outcome, excluding adjustment for mediator
-15. `CI.lower.tao1` the lower limit of confidence intervals for hat.tao1
-16. `CI.upper.tao1` the upper limit of confidence intervals for hat.tao1
-17. `hat.tao2` the estimated effect of treatment arm 2 (exposure group 2) on the outcome, excluding adjustment for mediator
-18. `CI.lower.tao2` the lower limit of confidence intervals for hat.tao2
-19. `CI.upper.tao2` the upper limit of confidence intervals for hat.tao2
+14. `hat.tau1` the estimated effect of treatment arm 1 (exposure group 1) on the outcome, excluding adjustment for mediator
+15. `CI.lower.tau1` the lower limit of confidence intervals for hat.tau1
+16. `CI.upper.tau1` the upper limit of confidence intervals for hat.tau1
+17. `hat.tau2` the estimated effect of treatment arm 2 (exposure group 2) on the outcome, excluding adjustment for mediator
+18. `CI.lower.tau2` the lower limit of confidence intervals for hat.tau2
+19. `CI.upper.tau2` the upper limit of confidence intervals for hat.tau2
 20. `hat.beta` the estimated effect of the mediator on the outcome
 21. `CI.lower.beta` the lower limit of confidence intervals for hat.beta
 22. `CI.upper.beta` the upper limit of confidence intervals for hat.beta
@@ -203,7 +203,7 @@ Optional returns based on arguments `CI = "boot"` include:
 
 The above estimates are compiled in a single dataframe which can be accessed using `results_tvma_3trt$Estimates`. 
 
-At each time point of interest `timeseq = t.est` which in this case is equal to `t.seq`, the effects of treatment (exposure) on the mediator, exposure on the outcome (adjusted and not adjusted for the mediator) and mediator on the outcome are estimated along with the respective 95% CIs. The CIs are computed via a non-parametric bootstrap method (Efron and Tibshirani, 1986), drawing samples of size 1086 from the original sample with replacement, estimating the sample mean, and then applying the percentile method to compute the 95% CIs. Note that the confidence intervals for the `alpha`, `gamma`, `beta` and `tao` coefficients `(hat.alpha.1, hat.alpha.2, hat.gamma1, hat.gamma2, hat.tao1, hat.tao2, hat.beta)` are computed regardless of the value of `CI` argument in the function. `hat.mediation1` and `hat.mediation2` are the estimated mediation effects of `NRT1 (varenicline)` and `NRT2 (comboNRT)` compared to the `placebo (nicotine patch only)` that varies over `t.est`. For `CI = "boot"` (which is the default option unless the user chooses otherwise) the standard errors of the estimated mediation effects and 95% CIs are estimated via similar bootstrapping technique described earlier for the coefficients. 
+At each time point of interest `timeseq = t.est` which in this case is equal to `t.seq`, the effects of treatment (exposure) on the mediator, exposure on the outcome (adjusted and not adjusted for the mediator) and mediator on the outcome are estimated along with the respective 95% CIs. The CIs are computed via a non-parametric bootstrap method (Efron and Tibshirani, 1986), drawing samples of size 1086 from the original sample with replacement, estimating the sample mean, and then applying the percentile method to compute the 95% CIs. Note that the confidence intervals for the `alpha`, `gamma`, `beta` and `tau` coefficients `(hat.alpha.1, hat.alpha.2, hat.gamma1, hat.gamma2, hat.tau1, hat.tau2, hat.beta)` are computed regardless of the value of `CI` argument in the function. `hat.mediation1` and `hat.mediation2` are the estimated mediation effects of `NRT1 (varenicline)` and `NRT2 (comboNRT)` compared to the `placebo (nicotine patch only)` that varies over `t.est`. For `CI = "boot"` (which is the default option unless the user chooses otherwise) the standard errors of the estimated mediation effects and 95% CIs are estimated via similar bootstrapping technique described earlier for the coefficients. 
 
 If `plot = TRUE` argument is passed, the results will also include the following figures:
 
@@ -211,8 +211,8 @@ If `plot = TRUE` argument is passed, the results will also include the following
 32. `plot2_a2` plot for `hat.alpha2` with 95% CIs across `timeseq`
 33. `plot3_g1` plot for `hat.gamma1` with 95% CIs across `timeseq`
 34. `plot4_g2` plot for `hat.gamma2` with 95% CIs across `timeseq`
-35. `plot5_t1` plot for `hat.tao1` with 95% CIs across `timeseq`
-36. `plot6_t2` plot for `hat.tao2` with 95% CIs across `timeseq`
+35. `plot5_t1` plot for `hat.tau1` with 95% CIs across `timeseq`
+36. `plot6_t2` plot for `hat.tau2` with 95% CIs across `timeseq`
 37. `plot7_b` plot for `hat.beta` with 95% CIs across `timeseq`
 38. `MedEff_NRT1` plot for `hat.mediation1` across `timeseq`
 39. `MedEff_NRT2` plot for `hat.mediation2` across `timeseq`
