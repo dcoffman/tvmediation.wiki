@@ -18,7 +18,7 @@ The `tvmb` function like `tvma` is developed for analyzing the mediation effect 
 
 ## Getting started
 
-To use the time varying mediation analysis package in R, you must first install the package and load it. Before that, make sure you have `R version 4.0.2`. There are two ways to install the package from the CRAN (Comprehensive R Archive Network) repository, by using `install.packages` or `devtools` function. 
+To use the time varying mediation analysis package in R, you must first install the package and load it. Before that, make sure you have `R version 4.0.3`. There are two ways to install the package from the CRAN (Comprehensive R Archive Network) repository, by using `install.packages` or `devtools` function. 
 
 ```{r, eval = FALSE}
 install.packages("tvmediation", dependencies = TRUE)
@@ -186,9 +186,9 @@ The `tvmb` function returns a list of results including:
 7.  `beta_hat` the estimated effect of the mediator on the outcome
 8.  `CI.lower.b` the lower limit of confidence intervals for coefficient beta_hat
 9.  `CI.upper.b` the upper limit of confidence intervals for coefficient beta_hat
-10. `tao_hat`    the estimated main treatment arm (exposure group) of interest effect on outcome, excluding adjustment for mediator
-11. `CI.lower.t` the lower limit of confidence intervals for coefficient tao_hat
-12. `CI.upper.t` the upper limit of confidence intervals for coefficient tao_hat
+10. `tau_hat`    the estimated main treatment arm (exposure group) of interest effect on outcome, excluding adjustment for mediator
+11. `CI.lower.t` the lower limit of confidence intervals for coefficient tau_hat
+12. `CI.upper.t` the upper limit of confidence intervals for coefficient tau_hat
 13. `medEffect` the time varying mediation effect - main treatment arm (exposure group) of interest on outcome (estimated via product method)
 
 Optional returns based on arguments `CI = "boot"` passed by the user include:
@@ -198,14 +198,14 @@ Optional returns based on arguments `CI = "boot"` passed by the user include:
 
 The above estimates are compiled in a single dataframe which can be accessed using `results_tvmb$Estimates`. 
 
-At each time point of interest `timeseq = t.seq`, the effects of the treatment (exposure) on the mediator, exposure on the outcome (adjusted and not adjusted for the mediator), and mediator on the outcome are estimated along with the respective 95% confidence intervals (CIs). The CIs are computed via a non-parametric bootstrap method (Efron and Tibshirani, 1986), drawing samples of size 1086 from the original sample with replacement, estimating the sample mean and then applying the percentile method to compute the 95% CIs. Note that the confidence intervals for the `alpha`, `gamma`, `beta` and `tao` coefficients `(alpha_hat, gamma_hat, beta_hat, tao_hat)` are computed regardless of the value of `CI` argument in the function. In the above results, `medEffect` is the estimated mediation effect of `varenicline` compared to `nicotine patch only`, that varies over `timeseq`. For `CI = "boot"` (which is the default option unless the user chooses otherwise) the 95% CI (`CI.low`, `CI.upper`) of `medEffect` is estimated via similar bootstrapping and percentile technique described earlier for the coefficients. 
+At each time point of interest `timeseq = t.seq`, the effects of the treatment (exposure) on the mediator, exposure on the outcome (adjusted and not adjusted for the mediator), and mediator on the outcome are estimated along with the respective 95% confidence intervals (CIs). The CIs are computed via a non-parametric bootstrap method (Efron and Tibshirani, 1986), drawing samples of size 1086 from the original sample with replacement, estimating the sample mean and then applying the percentile method to compute the 95% CIs. Note that the confidence intervals for the `alpha`, `gamma`, `beta` and `tau` coefficients `(alpha_hat, gamma_hat, beta_hat, tau_hat)` are computed regardless of the value of `CI` argument in the function. In the above results, `medEffect` is the estimated mediation effect of `varenicline` compared to `nicotine patch only`, that varies over `timeseq`. For `CI = "boot"` (which is the default option unless the user chooses otherwise) the 95% CI (`CI.low`, `CI.upper`) of `medEffect` is estimated via similar bootstrapping and percentile technique described earlier for the coefficients. 
 
 If `plot = TRUE` argument is passed, the results will also include the following figures:
 
 16. `plot1_a` plot for `alpha_hat` with 95% CIs across timeseq (`= t.seq`)
 17. `plot2_g` plot for `gamma_hat` with 95% CIs across timeseq (`= t.seq`)
 18. `plot3_b` plot for `beta_hat` with 95% CIs across timeseq (`= t.seq`)
-19. `plot4_t` plot for `tao_hat` with 95% CIs across timeseq (`= t.seq`)
+19. `plot4_t` plot for `tau_hat` with 95% CIs across timeseq (`= t.seq`)
 20. `MedEff` plot for `medEffect` across timeseq (`= t.seq`)
 21. `MedEff_CI` plot for `medEffect` with 95% CIs across timeseq (`= t.seq`)
 22. `bootstrap` plot for estimated `medEffect`(s) from bootstrapped samples across timeseq (`= t.seq`)
