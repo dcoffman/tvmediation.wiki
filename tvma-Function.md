@@ -207,8 +207,6 @@ The `tvmediation` package provides a robust set of functions for estimating medi
 
 1. Cai X, Coffman DL, Piper ME, Li R. Estimation and inference for the mediation effect in a time-varying mediation model. BMC Med Res Methodol. 2022;22(1):1-12. [doi:10.1186/s12874-022-01585-x](https://bmcmedresmethodol-biomedcentral-com.libproxy.temple.edu/articles/10.1186/s12874-022-01585-x)
 
-2. Baker TB, Piper ME, Stein JH, et al. Effects of Nicotine Patch vs Varenicline vs Combination Nicotine Replacement Therapy on Smoking Cessation at 26 Weeks: A Randomized Clinical Trial. JAMA. 2016;315(4):371. [doi:10.1001/jama.2015.19284]
+2. Baker TB, Piper ME, Stein JH, et al. Effects of Nicotine Patch vs Varenicline vs Combination Nicotine Replacement Therapy on Smoking Cessation at 26 Weeks: A Randomized Clinical Trial. JAMA. 2016;315(4):371. [doi:10.1001/jama.2015.19284](https://jamanetwork.com/journals/jama/fullarticle/2484340)
 
-
-3. B. Efron, R. Tibshirani. Bootstrap Methods for Standard Errors, Confidence Intervals, and Other Measures of Statistical Accuracy. Statistical Science. 1986;1(1):54-75. [doi:10.1214/ss/1177013815]
-
+3. B. Efron, R. Tibshirani. Bootstrap Methods for Standard Errors, Confidence Intervals, and Other Measures of Statistical Accuracy. Statistical Science. 1986;1(1):54-75. [doi:10.1214/ss/1177013815](https://projecteuclid.org/euclid.ss/1177013815)
