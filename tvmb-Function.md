@@ -47,7 +47,7 @@ library(tvmediation)
 
 Once installed, you can type `?tvmediation` in the console to view the package documentation, as well as links to the important functions and data included in the package. The time-varying mediation analysis for the binary outcome and 2 exposure groups, relies on 2 user functions `tvmb` and `LongToWide` as well as a number of internal functions of the `tvmediation` package.
 
-The `tvmb` function requires 4 necessary and 4 optional input variables.
+The `tvmb` function requires 4 necessary and 5 optional input variables.
 
 1. `treatment` A binary vector with treatment schedule
 2. `t.seq` The time sequence of the measures
@@ -56,10 +56,11 @@ The `tvmb` function requires 4 necessary and 4 optional input variables.
 
 The optional inputs are:
 
-5. `plot` TRUE or FALSE for plotting mediation effect. The default value is "FALSE".
-6. `CI` "none" or "boot" method of deriving confidence intervals. The default value is "boot".
-7. `replicates` Number of replicates for bootstrapping confidence intervals. The default value is 500.
-8. `verbose` TRUE or FALSE for printing results to screen. The default value is "FALSE".
+5. `span` Numeric value of the span to be used for LOESS regression. Default = 0.75.
+6. `plot` TRUE or FALSE for plotting mediation effect. The default value is "FALSE".
+7. `CI` "none" or "boot" method of deriving confidence intervals. The default value is "boot".
+8. `replicates` Number of replicates for bootstrapping confidence intervals. The default value is 500.
+9. `verbose` TRUE or FALSE for printing results to screen. The default value is "FALSE".
 
 Note that, unlike `tvma` and `tvma_3trt` functions, the time points at which mediation effects are estimated, cannot be different than the recorded response time points `t.seq`. Thus while `tvma` and `tvma_3trt` have the provision of different `t.est` than `t.seq`, `tvmb` does not have that provision.
 
@@ -153,7 +154,7 @@ We are now ready to perform our time varying mediation analysis.
 
 ## Calling the `tvmb` function
 
-As discussed earlier, the `tvmb` function requires 4 necessary and 4 optional input variables.
+As discussed earlier, the `tvmb` function requires 4 necessary and 5 optional input variables.
 
 1. `treatment` A binary vector with treatment schedule
 2. `t.seq` The time sequence of the measures
@@ -162,10 +163,11 @@ As discussed earlier, the `tvmb` function requires 4 necessary and 4 optional in
 
 The optional inputs are:
 
-5. `plot` TRUE or FALSE for plotting mediation effect. The default value is "FALSE".
-6. `CI` "none" or "boot" method of deriving confidence intervals. The default value is "boot".
-7. `replicates` Number of replicates for bootstrapping confidence intervals. The default value is 500.
-8. `verbose` TRUE or FALSE for printing results to screen. The default value is "FALSE".
+5. `span` Numeric value of the span to be used for LOESS regression. Default = 0.75.
+6. `plot` TRUE or FALSE for plotting mediation effect. The default value is "FALSE".
+7. `CI` "none" or "boot" method of deriving confidence intervals. The default value is "boot".
+8. `replicates` Number of replicates for bootstrapping confidence intervals. The default value is 500.
+9. `verbose` TRUE or FALSE for printing results to screen. The default value is "FALSE".
 
 We will call our function with additional optional argument `plot=TRUE`. The rest of the optional arguments are left to their respective default values.
 
